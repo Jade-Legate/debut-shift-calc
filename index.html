@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>교대근무 월급 계산기 | 데뷔</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#fff;color:#121214;font-family:Pretendard,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;line-height:1.5}
+main{max-width:520px;margin:0 auto;padding:32px 20px 48px}header{text-align:center;margin-bottom:24px}.pill{display:inline-block;background:#ff125c;color:#fff;font-weight:700;font-size:14px;border-radius:99px;padding:7px 16px}h1{font-size:27px;margin-top:14px}header p{color:#737580;font-size:15px;margin-top:6px}
+.card{background:#f6f7f9;border-radius:18px;padding:22px;margin-top:14px}.lbl{display:block;font-weight:700;font-size:16px}.hint{display:block;color:#737580;font-size:13px;margin:2px 0 10px}.f+.f,.f+.manual,.manual+.f{margin-top:20px}
+.seg{display:flex;gap:8px}.seg label{flex:1}.seg input{position:absolute;opacity:0}.seg span{display:block;text-align:center;background:#fff;border:1px solid #e5e8ed;border-radius:12px;padding:12px;font-weight:700;font-size:15px;color:#737580;cursor:pointer}.seg input:checked+span{border-color:#ff125c;color:#ff125c;background:#fff0f5}.seg input:focus-visible+span{outline:2px solid #121214}
+.in{display:flex;align-items:center;background:#fff;border:1px solid #e5e8ed;border-radius:12px;padding:0 14px}.in:focus-within{border-color:#ff125c}.in input{flex:1;min-width:0;border:0;outline:0;width:100%;font-weight:700;font-size:19px;font-family:inherit;color:#121214;padding:12px 0;text-align:right;background:transparent}.in em{font-style:normal;color:#737580;margin-left:6px;font-size:15px}
+.sh input::-webkit-calendar-picker-indicator{display:none}.sh{display:grid;grid-template-columns:40px minmax(0,1fr) 12px minmax(0,1fr);gap:6px;align-items:center;margin-bottom:8px}.sh b{font-size:14px}.sh i{font-style:normal;text-align:center;color:#737580}.sh .in{padding:0 4px}.sh .in input{font-size:15px;text-align:center;letter-spacing:-.02em;padding-left:0;padding-right:0}.auto{background:#fff0f5;border-radius:12px;padding:12px 16px;font-size:14px;margin:10px 0 0}@media(max-width:360px){.sh{grid-template-columns:30px minmax(0,1fr) 8px minmax(0,1fr);gap:3px}.sh .in{padding:0 1px}.sh .in input{font-size:13px}.seg span{font-size:14px;white-space:nowrap}}.auto b{color:#ff125c}[hidden]{display:none!important}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.in em{white-space:nowrap}
+.result{margin-top:14px;border:1px solid #e5e8ed;border-radius:18px;overflow:hidden}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid #e5e8ed}.row b{display:block;font-size:16px}.row small{display:block;color:#737580;font-size:13px}.v{font-weight:800;font-size:18px;white-space:nowrap}.pink{color:#ff125c}
+.total{background:#121214;color:#fff;border:0;padding:22px 20px}.total small{color:#c9ced5}.total .v{font-size:28px}
+.warn{display:none;background:#fff0f5;color:#c40f48;border-radius:12px;padding:12px 16px;font-size:14px;margin-top:10px}
+.note{color:#737580;font-size:12.5px;margin-top:18px}.note a{color:inherit}
+.cta{display:block;text-align:center;background:#ff125c;color:#fff;text-decoration:none;font-weight:700;border-radius:14px;padding:16px;margin-top:22px}
+</style></head><body><main>
+<header><span class="pill">생산직 월급</span><h1>교대근무 월급 계산기</h1><p>근무시간을 넣으면 한 달 월급이 계산돼요</p></header>
+<form class="card" id="form" onsubmit="return false">
+<div class="f"><span class="lbl">근무 형태</span><span class="hint">교대를 고르면 야간·연장시간이 자동으로 계산돼요</span><div class="seg"><label><input type="radio" name="mode" value="2"><span>2교대</span></label><label><input type="radio" name="mode" value="3"><span>3교대</span></label><label><input type="radio" name="mode" value="m" checked><span>직접 입력</span></label></div></div>
+<div class="f"><span class="lbl">사업장 상시 근로자</span><span class="hint">5인 미만은 가산수당 의무가 없어요</span><div class="seg"><label><input type="radio" name="size" value="5" checked><span>5인 이상</span></label><label><input type="radio" name="size" value="4"><span>5인 미만</span></label></div></div>
+<div class="f"><label class="lbl" for="wage">시급 (통상시급)</label><span class="hint">2027년 최저임금은 10,700원이에요. 주 40시간, 월 209시간 기준</span><div class="in"><input id="wage" inputmode="numeric" value="10,700"><em>원</em></div></div>
+<div class="f" id="shiftBox" hidden><span class="lbl">근무 시간표</span><span class="hint">회사마다 달라요. 내 근무표 시각으로 바꿔 주세요</span><div id="rows"></div><div class="two"><div class="in"><input id="brk" aria-label="하루 휴게시간(분)" inputmode="numeric" value="60"><em>분 휴게</em></div><div class="in"><input id="wd" aria-label="1주 근무일수" inputmode="numeric" value="5"><em>일 / 주</em></div></div><div class="auto" id="auto" aria-live="polite"></div></div>
+<div class="manual"><div class="f"><span class="lbl">야간근무</span><span class="hint">22시~06시에 일한 시간. 휴게시간은 빼 주세요</span><div class="two"><div class="in"><input id="nc" aria-label="한 달 야간근무 횟수" inputmode="numeric" value="8"><em>번</em></div><div class="in"><input id="nh" aria-label="한 번당 야간시간" inputmode="decimal" value="7"><em>시간씩</em></div></div></div>
+<div class="f"><label class="lbl" for="ot">연장근로</label><span class="hint">하루 8시간, 주 40시간을 넘긴 시간 (한 달 합계, 휴일 제외)</span><div class="in"><input id="ot" inputmode="decimal" value="16"><em>시간</em></div></div>
+</div>
+<div class="f"><span class="lbl">휴일근로</span><span class="hint">하루 8시간을 넘기면 넘는 시간은 2배예요</span><div class="two"><div class="in"><input id="hd" aria-label="한 달 휴일근무 일수" inputmode="numeric" value="2"><em>일</em></div><div class="in"><input id="hh" aria-label="휴일 하루 근무시간" inputmode="decimal" value="8"><em>시간씩</em></div></div></div>
+</form>
+<section class="result" aria-live="polite">
+<div class="row"><div><b>기본 월급</b><small id="d0"></small></div><div class="v" id="v0"></div></div>
+<div class="row"><div><b>야간수당</b><small id="d1"></small></div><div class="v pink" id="v1"></div></div>
+<div class="row"><div><b id="t2">연장수당</b><small id="d2"></small></div><div class="v pink" id="v2"></div></div>
+<div class="row"><div><b id="t3">휴일수당</b><small id="d3"></small></div><div class="v pink" id="v3"></div></div>
+<div class="row total"><div><b>예상 월급</b><small>세금·4대보험 빼기 전</small></div><div class="v" id="sum"></div></div>
+</section>
+<p class="warn" id="w1">2027년 최저임금(10,700원)보다 낮은 시급이에요.</p>
+<p class="warn" id="w2">연장·휴일근로가 1주 평균 12시간을 넘어요. 법정 한도를 확인해 주세요.</p>
+<p class="note">※ 2교대·3교대는 각 조가 같은 비율로 돌아가며 근무한다고 가정했어요. 휴일근로는 아래 칸에 따로 넣어 주세요.<br>※ 참고용 예상 금액이에요. 실제 금액은 근무표, 통상임금, 수습 여부, 회사 규정에 따라 달라요.<br>※ 연장·휴일에 일한 야간시간도 야간근무에 함께 넣으면 가산이 더해져요.<br>※ 18세 미만은 야간·휴일근로가 원칙적으로 제한돼요.<br>※ 기준: <a target="_blank" rel="noopener" href="https://www.law.go.kr/법령/근로기준법">근로기준법</a> 제56조, <a target="_blank" rel="noopener" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744">2027년 최저임금</a></p>
+<a class="cta" target="_blank" rel="noopener" href="https://debut.ai.kr/roadmap?utm_source=naver_blog&amp;utm_medium=referral&amp;utm_campaign=blog&amp;utm_content=post_37">데뷔에서 생산직 직무 알아보기</a>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=(id,max)=>Math.min(max,Math.max(0,parseFloat($(id).value.replace(/[^0-9.]/g,''))||0));
+const won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const fm=n=>n.toLocaleString('ko-KR');
+const M=365/7/12;
+const SHIFT={'2':{brk:60,wd:5,list:[['주간조','08:00','19:00'],['야간조','20:00','07:00']]},'3':{brk:30,wd:5,list:[['1조','06:00','14:00'],['2조','14:00','22:00'],['3조','22:00','06:00']]}};
+let mode='m', manualHd=$('hd').value;
+const mins=t=>{const p=t.split(':');return p.length===2?Number(p[0])*60+Number(p[1]):null;};
+function oneShift(start,end,brk){
+ const s=mins(start); let e=mins(end); if(s===null||e===null) return {work:0,night:0};
+ if(e<=s) e+=1440;
+ const dur=e-s; let night=0;
+ for(const [a,b] of [[0,360],[1320,1800],[2760,2880]]) night+=Math.max(0,Math.min(e,b)-Math.max(s,a));
+ if(night>=dur/2) night=Math.max(0,night-brk);
+ return {work:Math.max(0,dur-brk)/60,night:night/60};
+}
+function fromShifts(){
+ const cfg=SHIFT[mode], brk=num('brk',240), days=num('wd',7);
+ const list=cfg.list.map(([n,a,b])=>oneShift(a,b,brk));
+ const avg=f=>list.reduce((t,x)=>t+f(x),0)/list.length;
+ const otW=x=>Math.max(Math.max(x.work-8,0)*days,x.work*days-40,0);
+ const reg=avg(x=>Math.min(x.work*days-otW(x),40));
+ return {night:Math.round(avg(x=>x.night*days)*M), ot:Math.round(avg(otW)*M), baseH:reg>=40?209:Math.round(reg*1.2*M), maxW:Math.max(...list.map(x=>x.work*days))};
+}
+function drawRows(){
+ $('rows').innerHTML=SHIFT[mode].list.map(([n,a,b],i)=>'<div class="sh"><b>'+n+'</b><div class="in"><input type="time" data-i="'+i+'" data-k="1" aria-label="'+n+' 출근" value="'+a+'"></div><i>~</i><div class="in"><input type="time" data-i="'+i+'" data-k="2" aria-label="'+n+' 퇴근" value="'+b+'"></div></div>').join('');
+ $('brk').value=SHIFT[mode].brk; $('wd').value=SHIFT[mode].wd;
+}
+function setMode(next){
+ if(mode==='m') manualHd=$('hd').value;
+ mode=next;
+ $('shiftBox').hidden=mode==='m';
+ document.querySelector('.manual').hidden=mode!=='m';
+ $('hd').value=mode==='m'?manualHd:'0';
+ if(mode!=='m') drawRows();
+}
+function calc(){
+ const big=document.querySelector('input[name=size]:checked').value==='5';
+ const w=num('wage',1000000), hd=num('hd',15), hh=num('hh',24);
+ let night, ot, baseH=209, maxW=null;
+ if(mode==='m'){ night=num('nc',31)*num('nh',8); ot=num('ot',300); }
+ else { const r=fromShifts(); night=r.night; ot=r.ot; baseH=r.baseH; maxW=r.maxW;
+  $('auto').innerHTML='자동 계산: 한 달 야간 <b>약 '+fm(night)+'시간</b>, 연장 <b>약 '+fm(ot)+'시간</b>'+(baseH<209?'<br>주 40시간보다 적게 일해서 기본급은 '+fm(baseH)+'시간(주휴 포함)으로 계산했어요':''); }
+ const base=w*baseH, nv=big?w*night*0.5:0, ov=w*ot*(big?1.5:1);
+ const in8=Math.min(hh,8)*hd, over=Math.max(hh-8,0)*hd, hv=w*(big?in8*1.5+over*2:in8+over);
+ $('d0').textContent=fm(baseH)+'시간 × '+fm(w)+'원';
+ $('d1').textContent=big?fm(night)+'시간 × '+fm(w)+'원 × 0.5':'5인 미만은 가산 의무 없음';
+ $('t2').textContent=big?'연장수당':'연장 임금';
+ $('d2').textContent=fm(ot)+'시간 × '+fm(w)+'원'+(big?' × 1.5':'');
+ $('t3').textContent=big?'휴일수당':'휴일 임금';
+ $('d3').textContent=!big?fm(in8+over)+'시간 × '+fm(w)+'원':fm(in8)+'시간 × 1.5'+(over?' + '+fm(over)+'시간 × 2':'')+' (시급 '+fm(w)+'원)';
+ $('v0').textContent=won(base); $('v1').textContent='+'+won(nv); $('v2').textContent='+'+won(ov); $('v3').textContent='+'+won(hv);
+ $('sum').textContent=won(Math.round(base)+Math.round(nv)+Math.round(ov)+Math.round(hv));
+ $('w1').style.display=w>0&&w<10700?'block':'none';
+ const tooLong=mode==='m'?ot+in8+over>12*M:maxW+(in8+over)/M>52;
+ $('w2').textContent=mode==='m'?'연장·휴일근로가 1주 평균 12시간을 넘어요. 법정 한도를 확인해 주세요.':'1주 52시간을 넘는 주가 생길 수 있어요. 법정 한도를 확인해 주세요.';
+ $('w2').style.display=big&&tooLong?'block':'none';
+}
+$('form').addEventListener('input',e=>{
+ const el=e.target;
+ if(el.name==='mode') setMode(el.value);
+ else if(el.dataset.k) SHIFT[mode].list[el.dataset.i][el.dataset.k]=el.value;
+ else if(el.id==='brk'&&mode!=='m') SHIFT[mode].brk=num('brk',240);
+ else if(el.id==='wd'&&mode!=='m') SHIFT[mode].wd=num('wd',7);
+ calc();
+});
+$('wage').addEventListener('blur',()=>{$('wage').value=fm(num('wage',1000000));});
+calc();
+</script></body></html>
