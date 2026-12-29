@@ -34,7 +34,7 @@ main{max-width:520px;margin:0 auto;padding:32px 20px 48px}header{text-align:cent
 </section>
 <p class="warn" id="w1">2027년 최저임금(10,700원)보다 낮은 시급이에요.</p>
 <p class="warn" id="w2">연장·휴일근로가 1주 평균 12시간을 넘어요. 법정 한도를 확인해 주세요.</p>
-<p class="note">※ 2교대·3교대는 각 조가 같은 비율로 돌아가며 근무한다고 가정했어요. 휴일근로는 아래 칸에 따로 넣어 주세요.<br>※ 참고용 예상 금액이에요. 실제 금액은 근무표, 통상임금, 수습 여부, 회사 규정에 따라 달라요.<br>※ 연장·휴일에 일한 야간시간도 야간근무에 함께 넣으면 가산이 더해져요.<br>※ 18세 미만은 야간·휴일근로가 원칙적으로 제한돼요.<br>※ 기준: <a target="_blank" rel="noopener" href="https://www.law.go.kr/법령/근로기준법">근로기준법</a> 제56조, <a target="_blank" rel="noopener" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744">2027년 최저임금</a></p>
+<p class="note">※ 2교대·3교대는 각 조가 같은 비율로 돌아가며 근무한다고 가정했어요. 밤 근무의 휴게시간은 22시~06시 사이에 쉰 것으로 보고 야간시간에서 뺐어요. 휴일근로는 아래 칸에 따로 넣어 주세요.<br>※ 참고용 예상 금액이에요. 실제 금액은 근무표, 통상임금, 수습 여부, 회사 규정에 따라 달라요.<br>※ 연장·휴일에 일한 야간시간도 야간근무에 함께 넣으면 가산이 더해져요.<br>※ 18세 미만은 야간·휴일근로가 원칙적으로 제한돼요.<br>※ 기준: <a target="_blank" rel="noopener" href="https://www.law.go.kr/법령/근로기준법">근로기준법</a> 제56조, <a target="_blank" rel="noopener" href="https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=19744">2027년 최저임금</a></p>
 <a class="cta" target="_blank" rel="noopener" href="https://debut.ai.kr/roadmap?utm_source=naver_blog&amp;utm_medium=referral&amp;utm_campaign=blog&amp;utm_content=post_37">데뷔에서 생산직 직무 알아보기</a>
 </main>
 <script>
@@ -60,7 +60,8 @@ function fromShifts(){
  const avg=f=>list.reduce((t,x)=>t+f(x),0)/list.length;
  const otW=x=>Math.max(Math.max(x.work-8,0)*days,x.work*days-40,0);
  const reg=avg(x=>Math.min(x.work*days-otW(x),40));
- return {night:Math.round(avg(x=>x.night*days)*M), ot:Math.round(avg(otW)*M), baseH:reg>=40?209:Math.round(reg*1.2*M), maxW:Math.max(...list.map(x=>x.work*days))};
+ const r1=v=>Math.round(v*10)/10;
+ return {night:r1(avg(x=>x.night*days)*M), ot:r1(avg(otW)*M), baseH:reg>=40?209:r1(reg*1.2*M), maxW:Math.max(...list.map(x=>x.work*days))};
 }
 function drawRows(){
  $('rows').innerHTML=SHIFT[mode].list.map(([n,a,b],i)=>'<div class="sh"><b>'+n+'</b><div class="in"><input type="time" data-i="'+i+'" data-k="1" aria-label="'+n+' 출근" value="'+a+'"></div><i>~</i><div class="in"><input type="time" data-i="'+i+'" data-k="2" aria-label="'+n+' 퇴근" value="'+b+'"></div></div>').join('');
